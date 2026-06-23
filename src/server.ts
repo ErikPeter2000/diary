@@ -289,9 +289,7 @@ async function router(req: Request): Promise<Response> {
 
   // Serve HTML pages
   if (method === "GET" && path === "/") return htmlPage(HTML_FILES.index);
-  if (method === "GET" && path === "/diary") {
-    return htmlPage(HTML_FILES.diary);
-  }
+  if (method === "GET" && path === "/diary") { return htmlPage(HTML_FILES.diary); }
   if (method === "GET" && path === "/new") return htmlPage(HTML_FILES.newEntry);
 
   // API endpoints

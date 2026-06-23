@@ -25,30 +25,22 @@
   <div id="entries"></div>
 
   <script>
-    function escapeHtml(str) {
-      return str
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-
     const entriesDiv = document.getElementById('entries');
     const statusDiv = document.getElementById('status');
     let entries = [];
 
     async function init() {
       try {
-        const res = await fetch('/entries', { credentials: 'same-origin' });
+        const res = await fetch('/diary/entries', { credentials: 'same-origin' });
         if (res.status === 401) {
-          window.location.href = '/';
+          window.location.href = '/diary/';
           return;
         }
         const data = await res.json();
         entries = data.entries;
         renderEntries();
-      } catch {
+      } catch (ex) {
+        console.error(ex);
         statusDiv.textContent = 'Failed to load entries.';
       }
     }
@@ -104,18 +96,18 @@
     }
 
     document.getElementById('new-btn').addEventListener('click', () => {
-      window.location.href = '/new';
+      window.location.href = '/diary/new';
     });
 
     document.getElementById('clear-btn').addEventListener('click', async () => {
       if (!confirm('Delete all diary entries? This cannot be undone.')) return;
       try {
-        const res = await fetch('/entries', {
+        const res = await fetch('/diary/entries', {
           method: 'DELETE',
           credentials: 'same-origin',
         });
         if (res.status === 401) {
-          window.location.href = '/';
+          window.location.href = '/diary/';
           return;
         }
         entries = [];
@@ -126,8 +118,8 @@
     });
 
     document.getElementById('logout-btn').addEventListener('click', async () => {
-      await fetch('/logout', { method: 'POST', credentials: 'same-origin' });
-      window.location.href = '/';
+      await fetch('/diary/logout', { method: 'POST', credentials: 'same-origin' });
+      window.location.href = '/diary/';
     });
 
     init();

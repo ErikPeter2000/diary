@@ -31,7 +31,7 @@
       btn.disabled = true;
       stLbl.textContent = '';
       try {
-        const res = await fetch('/login', {
+        const res = await fetch('/diary/login', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           credentials: 'same-origin',
@@ -45,13 +45,14 @@
 
         const data = await res.json();
         if (data.success) {
-          window.location.href = '/diary';
+          window.location.href = '/diary/diary';
         } else {
           stLbl.textContent = 'Wrong password.';
           keyInp.value = '';
           keyInp.focus();
         }
-      } catch {
+      } catch (ex) {
+        console.error(ex);
         stLbl.textContent = 'Network error. Please try again.';
       } finally {
         btn.disabled = false;
