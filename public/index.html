@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Diary</title>
+  <style>
+    body { font-family: sans-serif; max-width: 600px; margin: 2rem auto; padding: 0 1rem; }
+    input { padding: 0.4rem; font-size: 1rem; }
+    button { padding: 0.4rem 1rem; font-size: 1rem; cursor: pointer; margin-left: 0.5rem; }
+    #status { color: crimson; }
+  </style>
+</head>
+<body>
+  <h1>Diary</h1>
+  <h2>Login</h2>
+  <input type="password" id="key" placeholder="Password" autocomplete="current-password"><br><br>
+  <button id="login-btn">Login</button>
+  <br><br>
+  <b id="status"></b>
+
+  <script>
+    const keyInp = document.getElementById('key');
+    const stLbl = document.getElementById('status');
+    const btn = document.getElementById('login-btn');
+
+    keyInp.addEventListener('keydown', (e) => { if (e.key === 'Enter') doLogin(); });
+    btn.addEventListener('click', doLogin);
+
+    async function doLogin() {
+      btn.disabled = true;
+      stLbl.textContent = '';
+      try {
+        const res = await fetch('/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify({ password: keyInp.value }),
+        });
+
+        if (res.status === 429) {
+          stLbl.textContent = 'Too many attempts. Try again later.';
+          return;
+        }
+
+        const data = await res.json();
+        if (data.success) {
+          window.location.href = '/diary';
+        } else {
+          stLbl.textContent = 'Wrong password.';
+          keyInp.value = '';
+          keyInp.focus();
+        }
+      } catch {
+        stLbl.textContent = 'Network error. Please try again.';
+      } finally {
+        btn.disabled = false;
+      }
+    }
+  </script>
+</body>
+</html>

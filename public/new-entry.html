@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>New Entry - Diary</title>
+  <style>
+    body { font-family: sans-serif; max-width: 600px; margin: 2rem auto; padding: 0 1rem; }
+    input, textarea { display: block; font-family: unset; width: 100%; box-sizing: border-box; font-size: 1rem; padding: 0.4rem; margin-bottom: 1rem; }
+    textarea { height: 12rem; resize: vertical; }
+    button { padding: 0.4rem 1rem; font-size: 1rem; cursor: pointer; margin-right: 0.5rem; }
+    #status { color: crimson; }
+  </style>
+</head>
+<body>
+  <h1>New Entry</h1>
+  <label for="subject">Subject</label>
+  <input type="text" id="subject" maxlength="200" placeholder="(Optional)">
+  <label for="text">Entry</label>
+  <textarea id="text" placeholder="Write here..."></textarea>
+  <button id="save-btn">Save</button>
+  <button id="back-btn">Cancel</button>
+  <br><br>
+  <span id="status"></span>
+
+  <script>
+    document.getElementById('back-btn').addEventListener('click', () => {
+      window.location.href = '/diary';
+    });
+
+    document.getElementById('save-btn').addEventListener('click', async () => {
+      const subject = document.getElementById('subject').value.trim();
+      const text = document.getElementById('text').value.trim();
+      const status = document.getElementById('status');
+      const btn = document.getElementById('save-btn');
+
+      if (!subject) { status.textContent = 'Subject cannot be empty.'; return; }
+      if (!text) { status.textContent = 'Entry cannot be empty.'; return; }
+
+      btn.disabled = true;
+      status.textContent = '';
+      try {
+        const res = await fetch('/entries', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify({ subject, text }),
+        });
+
+        if (res.status === 401) {
+          window.location.href = '/';
+          return;
+        }
+
+        const data = await res.json();
+        if (data.success) {
+          window.location.href = '/diary';
+        } else {
+          status.textContent = data.error ?? 'Failed to save.';
+        }
+      } catch {
+        status.textContent = 'Network error. Please try again.';
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
