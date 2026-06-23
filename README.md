@@ -1,4 +1,9 @@
-# diary
+# Diary
+
+A small web app for keeping a personal diary, made for a friend. 
+It is a single-user app with a password-protected login.
+
+## Installation and Running
 
 To install dependencies:
 
